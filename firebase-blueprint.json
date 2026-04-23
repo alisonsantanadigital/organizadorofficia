@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "Client": {
+      "title": "Cliente",
+      "description": "Dados cadastrais do cliente do escritório de contabilidade.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Nome completo ou Razão Social" },
+        "cpf_cnpj": { "type": "string", "description": "CPF ou CNPJ do cliente" },
+        "email": { "type": "string", "format": "email", "description": "Email de contato principal" },
+        "phone": { "type": "string", "description": "Telefone/WhatsApp para notificações" },
+        "regime_tributario": { "type": "string", "enum": ["Simples Nacional", "Lucro Presumido", "Lucro Real", "MEI"], "description": "Regime tributário do cliente" },
+        "status": { "type": "string", "enum": ["ok", "waiting", "delayed"], "description": "Status visual do cliente no dashboard" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "cpf_cnpj", "email", "regime_tributario"]
+    },
+    "Task": {
+      "title": "Tarefa / Obrigação",
+      "description": "Tarefa ou obrigação fiscal vinculada a um cliente.",
+      "type": "object",
+      "properties": {
+        "client_id": { "type": "string", "description": "ID do cliente vinculado" },
+        "title": { "type": "string", "description": "Título da tarefa (ex: Entrega de DCTF)" },
+        "description": { "type": "string", "description": "Detalhes da obrigação" },
+        "due_date": { "type": "string", "format": "date-time", "description": "Data de vencimento" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed", "delayed"], "description": "Status da tarefa" },
+        "priority": { "type": "string", "enum": ["low", "medium", "critical"], "description": "Nível de urgência" },
+        "service_type": { "type": "string", "description": "Tipo de serviço (ex: Fiscal, Contábil, RH)" },
+        "completion_percentage": { "type": "number", "description": "Percentual de conclusão baseado no checklist" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["client_id", "title", "due_date", "status", "priority"]
+    },
+    "ChecklistItem": {
+      "title": "Item do Checklist",
+      "description": "Passo individual para conclusão de uma tarefa.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "description": "O que deve ser feito" },
+        "completed": { "type": "boolean", "description": "Se o item foi marcado como feito" }
+      },
+      "required": ["label", "completed"]
+    },
+    "Notification": {
+      "title": "Notificação",
+      "description": "Registro de avisos enviados ao cliente.",
+      "type": "object",
+      "properties": {
+        "client_id": { "type": "string" },
+        "task_id": { "type": "string" },
+        "type": { "type": "string", "enum": ["email", "whatsapp", "reminder"] },
+        "message": { "type": "string" },
+        "sent_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["client_id", "type", "message", "sent_at"]
+    },
+    "FiscalCalendar": {
+      "title": "Calendário Fiscal Base",
+      "description": "Template de obrigações padrão por regime.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "due_day": { "type": "integer" },
+        "due_month": { "type": "integer", "description": "Mês específico (opcional para mensal)" },
+        "regime": { "type": "string" },
+        "recurrence": { "type": "string", "enum": ["monthly", "yearly", "quarterly"] }
+      }
+    }
+  },
+  "firestore": {
+    "/clients/{clientId}": {
+      "schema": "Client",
+      "description": "Coleção de clientes do escritório."
+    },
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Coleção global de tarefas para facilitar visões de dashboard."
+    },
+    "/tasks/{taskId}/checklist/{itemId}": {
+      "schema": "ChecklistItem",
+      "description": "Subcoleção de itens de checklist para cada tarefa."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Logs de notificações enviadas."
+    },
+    "/fiscal_calendar/{calendarId}": {
+      "schema": "FiscalCalendar",
+      "description": "Configurações base de obrigações fiscais brasileiras."
+    }
+  }
+}
